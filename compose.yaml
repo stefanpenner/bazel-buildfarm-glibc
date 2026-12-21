@@ -1,0 +1,26 @@
+x-worker: &worker
+  volumes: ["./farm/config.yml:/farm.yml:ro"]
+  depends_on: [redis]
+
+services:
+  redis:
+    image: redis:7-alpine
+  server:
+    image: bazelbuild/buildfarm-server:2.19.1
+    depends_on: [redis]
+    volumes: ["./farm/config.yml:/farm.yml:ro"]
+    environment:
+      CONFIG_PATH: /farm.yml
+    ports: ["127.0.0.1:8980:8980"]
+  jammy:
+    <<: *worker
+    hostname: jammy
+    build:
+      context: farm
+      args: {UBUNTU: "22.04"}
+  noble:
+    <<: *worker
+    hostname: noble
+    build:
+      context: farm
+      args: {UBUNTU: "24.04"}

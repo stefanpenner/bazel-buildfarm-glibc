@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cleanup() {
+  if (( $? )); then docker compose logs --tail 60; fi
+  docker compose down
+}
+trap cleanup EXIT
+docker compose up -d --build
+for attempt in {1..60}; do
+  workers=$(docker compose exec -T redis redis-cli HLEN Workers)
+  if [[ $workers == 2 ]]; then break; fi
+  sleep 1
+done
+[[ $workers == 2 ]]
+bazel build //:hello
+cat bazel-bin/hello.worker
+bazel-bin/hello
