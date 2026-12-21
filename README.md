@@ -11,7 +11,8 @@ Make sure that port 8980 is free.
 ./demo
 ```
 
-The script starts Buildfarm and two workers. It builds `//:hello` and runs
+The script starts Buildfarm and two workers. It clears the local Bazel
+outputs for this project. It builds `//:hello` and runs
 the program in Debian 11. It then stops the services.
 
 ```text
@@ -26,7 +27,7 @@ of the headers that GCC used.
 
 1. The [rule](demo.bzl) requests a C toolchain for `hello.c`.
 2. The [target platform](.bazelrc) selects Bullseye. Its glibc constraint is `2.31`.
-3. The [toolchain](BUILD.bazel) supports this target. It requires glibc `2.35` to run GCC.
+3. The [toolchain](BUILD.bazel) supports this target. It selects glibc `2.35` for GCC.
 4. Bazel selects Jammy as the execution platform. Its `exec_properties` send
    `glibc=2.35` to Buildfarm.
 5. Buildfarm puts the action in the [Jammy queue](farm/config.yml).

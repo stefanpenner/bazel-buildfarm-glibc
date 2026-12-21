@@ -3,7 +3,9 @@ version=$(getconf GNU_LIBC_VERSION | cut -d' ' -f2)
 cat /farm.yml > /worker.yml
 cat >> /worker.yml <<CONFIG
 worker:
-  publicName: $(hostname):8981
+  sandboxSettings:
+    alwaysUseCgroups: false
+  publicName: $(cat /etc/hostname):8981
   dequeueMatchSettings:
     allowUnmatched: false
     properties:

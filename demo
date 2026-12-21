@@ -1,19 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
 cleanup() {
   if (( $? )); then docker compose logs --tail 60; fi
   docker compose down
 }
 trap cleanup EXIT
+
 docker compose up -d --build
 for attempt in {1..60}; do
   workers=$(docker compose exec -T redis redis-cli HLEN Workers_execute)
   if [[ $workers == 2 ]]; then break; fi
   sleep 1
 done
-[[ $workers == 2 ]]
+if [[ $workers != 2 ]]; then
+  echo "Expected two Buildfarm workers. Found $workers." >&2
+  exit 1
+fi
+
+# Request a new action even if a previous run left local outputs.
+bazel clean
 timeout 180 bazel build //:hello
 cat bazel-bin/hello.worker
 grep -qx 'jammy: glibc 2.35' bazel-bin/hello.worker
-[[ $(bazel-bin/hello) == 'hello from glibc 2.31 headers' ]]
-docker run --platform linux/amd64 --rm -v "$(realpath bazel-bin/hello):/hello:ro" debian:bullseye-slim /hello
+
+output=$(docker run --platform linux/amd64 --rm \
+  -v "$(realpath bazel-bin/hello):/hello:ro" debian:bullseye-slim /hello)
+echo "$output"
+[[ $output == 'hello from glibc 2.31 headers' ]]
