@@ -1,0 +1,5 @@
+build --platforms=//:bullseye
+build --remote_executor=grpc://127.0.0.1:8980
+build --spawn_strategy=remote
+build --noremote_accept_cached
+build --remote_download_outputs=all

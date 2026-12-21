@@ -1,0 +1,23 @@
+module(name = "bazel_buildfarm_glibc")
+
+bazel_dep(name = "platforms", version = "1.0.0")
+
+register_execution_platforms("//:jammy")
+
+register_toolchains("//:gcc")
+
+http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")
+
+http_file(
+    name = "libc",
+    downloaded_file_path = "libc.deb",
+    sha256 = "05f7264da867b37f4c5ce49266b558ea1e81e05a9464f623152fca70f3550282",
+    urls = ["https://deb.debian.org/debian/pool/main/g/glibc/libc6_2.31-13+deb11u11_amd64.deb"],
+)
+
+http_file(
+    name = "headers",
+    downloaded_file_path = "libc-dev.deb",
+    sha256 = "e7f7b45d9c5cfcf37609f0b6efd3c645272c812144703af89dfd32218fcb0fd3",
+    urls = ["https://deb.debian.org/debian/pool/main/g/glibc/libc6-dev_2.31-13+deb11u11_amd64.deb"],
+)

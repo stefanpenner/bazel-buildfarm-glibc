@@ -1,0 +1,53 @@
+load(":demo.bzl", "c_program", "compiler")
+
+c_program(
+    name = "hello",
+    src = "hello.c",
+)
+
+constraint_setting(name = "glibc")
+
+constraint_value(
+    name = "2.31",
+    constraint_setting = ":glibc",
+)
+
+constraint_value(
+    name = "2.35",
+    constraint_setting = ":glibc",
+)
+
+LINUX = [
+    "@platforms//os:linux",
+    "@platforms//cpu:x86_64",
+]
+
+platform(
+    name = "bullseye",
+    constraint_values = LINUX + [":2.31"],
+)
+
+platform(
+    name = "jammy",
+    constraint_values = LINUX + [":2.35"],
+    exec_properties = {"glibc": "2.35"},
+)
+
+toolchain_type(name = "c")
+
+toolchain(
+    name = "gcc",
+    exec_compatible_with = LINUX + [":2.35"],
+    target_compatible_with = LINUX + [":2.31"],
+    toolchain = ":gcc_bullseye",
+    toolchain_type = ":c",
+)
+
+compiler(
+    name = "gcc_bullseye",
+    path = "/usr/bin/gcc",
+    sysroot = [
+        "@libc//file",
+        "@headers//file",
+    ],
+)

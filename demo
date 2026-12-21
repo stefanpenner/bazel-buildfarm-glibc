@@ -7,11 +7,13 @@ cleanup() {
 trap cleanup EXIT
 docker compose up -d --build
 for attempt in {1..60}; do
-  workers=$(docker compose exec -T redis redis-cli HLEN Workers)
+  workers=$(docker compose exec -T redis redis-cli HLEN Workers_execute)
   if [[ $workers == 2 ]]; then break; fi
   sleep 1
 done
 [[ $workers == 2 ]]
-bazel build //:hello
+timeout 180 bazel build //:hello
 cat bazel-bin/hello.worker
-bazel-bin/hello
+grep -qx 'jammy: glibc 2.35' bazel-bin/hello.worker
+[[ $(bazel-bin/hello) == 'hello from glibc 2.31 headers' ]]
+docker run --platform linux/amd64 --rm -v "$(realpath bazel-bin/hello):/hello:ro" debian:bullseye-slim /hello

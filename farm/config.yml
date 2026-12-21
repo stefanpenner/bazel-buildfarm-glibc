@@ -1,11 +1,14 @@
 backplane:
   redisUri: redis://redis:6379
   queues:
-    - name: cpu
-      allowUnmatched: true
+    - name: jammy
       properties:
-        - name: '*'
-          value: '*'
+        - name: glibc
+          value: "2.35"
+    - name: noble
+      properties:
+        - name: glibc
+          value: "2.39"
 server:
   instanceType: SHARD
   name: shard
